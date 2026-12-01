@@ -23,7 +23,7 @@
       "+building-has-elevator": {
         "type": ["boolean", "null"]
       },
-      "+building-max-height-allowed": {
+      "+building-max-height": {
         "type": ["number", "null"]
       },
       "+building-energy-label": {
@@ -31,6 +31,9 @@
       },
       "+building-monument": {
         "type": ["boolean", "null"]
+      },
+      "+building-foundation": {
+        "type": ["integer", "null"]
       },
       "+building-ownership": {
         "type": ["string", "null"],
@@ -62,7 +65,7 @@
       "+building-year-construction": {
         "type": ["integer", "null"]
       },
-      "+colours": {
+      "+rooftop-function": {
         "type": "object",
         "properties": {
           "social": {
