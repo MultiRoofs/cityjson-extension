@@ -77,6 +77,8 @@ def fill_attributes(attributes, definitions, rng):
     for name, definition in definitions.items():
         value = attributes.get(name)
         if value is None:
+            if "type" not in definition and "enum" not in definition:
+                continue  # schema type undecided; leave the attribute absent
             attributes[name] = fake_value(name, definition, rng)
         elif isinstance(value, dict) and "properties" in definition:
             fill_attributes(value, definition["properties"], rng)
@@ -168,7 +170,7 @@ def main():
             write_enriched(source, destination, extension, rng)
         temporary_path.replace(args.output)
     except (OSError, ValueError, KeyError, TypeError, AttributeError) as error:
-        parser.exit(1, f"{parser.prog}: {error}\n")
+        parser.exit(1, f"{parser.prog}: {type(error).__name__}: {error}\n")
     finally:
         if temporary_path is not None:
             temporary_path.unlink(missing_ok=True)
