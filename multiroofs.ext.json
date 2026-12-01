@@ -33,7 +33,7 @@
         "type": ["boolean", "null"]
       },
       "+building-foundation": {
-        "type": ["number", "null"]
+        "type": ["integer", "null"]
       },
       "+building-ownership": {
         "type": ["string", "null"],
