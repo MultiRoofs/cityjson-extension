@@ -68,17 +68,7 @@
       "+rooftop-function": {
         "type": "object",
         "properties": {
-          "social": {
-            "type": ["number", "null"],
-            "minimum": 0,
-            "maximum": 1
-          },
-          "water": {
-            "type": ["number", "null"],
-            "minimum": 0,
-            "maximum": 1
-          },
-          "green": {
+          "densification": {
             "type": ["number", "null"],
             "minimum": 0,
             "maximum": 1
@@ -88,7 +78,27 @@
             "minimum": 0,
             "maximum": 1
           },
-          "densification": {
+          "green-light": {
+            "type": ["number", "null"],
+            "minimum": 0,
+            "maximum": 1
+          },
+          "green-mid": {
+            "type": ["number", "null"],
+            "minimum": 0,
+            "maximum": 1
+          },
+          "green-dark": {
+            "type": ["number", "null"],
+            "minimum": 0,
+            "maximum": 1
+          },
+          "mobility": {
+            "type": ["number", "null"],
+            "minimum": 0,
+            "maximum": 1
+          },
+          "social": {
             "type": ["number", "null"],
             "minimum": 0,
             "maximum": 1
@@ -98,20 +108,22 @@
             "minimum": 0,
             "maximum": 1
           },
-          "mobility": {
+          "water": {
             "type": ["number", "null"],
             "minimum": 0,
             "maximum": 1
           }
         },
         "required": [
-          "social",
-          "water",
-          "green",
-          "energy",
           "densification",
+          "energy",
+          "green-light",
+          "green-mid",
+          "green-dark",
+          "mobility",
+          "social",
           "utilities",
-          "mobility"
+          "water"
         ],
         "additionalProperties": false
       },
