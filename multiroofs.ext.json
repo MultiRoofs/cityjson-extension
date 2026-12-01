@@ -7,6 +7,12 @@
   "description": "Attributes needed for the MultiRoofs project",
   "extraAttributes": {
     "Building": {
+      "+building-energy-label": {
+        "type": ["string", "null"]
+      },
+      "+building-foundation": {
+        "type": ["integer", "null"]
+      },
       "+building-function": {
         "type": ["string", "null"],
         "enum": [
@@ -17,23 +23,17 @@
           "residential"
         ]
       },
-      "+building-height": {
-        "type": ["number", "null"]
-      },
       "+building-has-elevator": {
         "type": ["boolean", "null"]
+      },
+      "+building-height": {
+        "type": ["number", "null"]
       },
       "+building-max-height": {
         "type": ["number", "null"]
       },
-      "+building-energy-label": {
-        "type": ["string", "null"]
-      },
       "+building-monument": {
         "type": ["boolean", "null"]
-      },
-      "+building-foundation": {
-        "type": ["integer", "null"]
       },
       "+building-ownership": {
         "type": ["string", "null"],
@@ -64,6 +64,9 @@
       },
       "+building-year-construction": {
         "type": ["integer", "null"]
+      },
+      "+ground-elevation": {
+        "type": ["number", "null"]
       },
       "+rooftop-function": {
         "type": "object",
@@ -145,8 +148,31 @@
       "+roof-view-quality": {
         "type": ["number", "null"]
       },
-      "+ground-elevation": {
+      "+urban-district-type": {
+        "type": ["string", "null"],
+        "enum": [
+          "city centre",
+          "sub-centre",
+          "residential",
+          "industrial & services",
+          "green area",
+          "Unused"
+        ]
+      },  
+      "+zone-flooding-fluvial": {},
+      "+zone-flooding-pluvial": {},
+      "+zone-green-corridor": {},  
+      "+zone-heat-stress": {
+        "type": ["boolean", "null"]
+      },     
+      "+zone-heritage": {
+        "type": ["boolean", "null"]
+      },        
+      "+zone-noise": {
         "type": ["number", "null"]
+      },           
+      "+zone-public-spaces": {
+        "type": ["boolean", "null"]
       }
     }
   },

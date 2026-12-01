@@ -26,11 +26,11 @@
 
 |                                       | **who?** | **mandatory?** | **units** | **name**               | **extra info** | 
 |:------------------------------------- |:--------:|:--------------:|:---------:|:----------------------:|:--------------:|
-| **Urban district type**               | each LA  | no             | ?         | urban-district-type    | MR-classification D1.2.3 - 6|
+| **Urban district type**               | each LA  | no             |           | urban-district-type    | MR-classification D1.2.3-6|
 | **Zone flood risk-fluvial**           | each LA  | no             | ?         | zone-flooding-fluvial  | | 
 | **Zone flood risk-pluvial**           | each LA  | no             | ?         | zone-flooding-pluvial  | | 
 | **Zone green corridor**               | each LA  | no             | ?         | zone-green corridor    | |
 | **Zone heat stress**                  | each LA  | no             | ?         | zone-heat stress       | | 
 | **Zone heritage monument**            | each LA  | no             | boolean   | zone-heritage          | |             
-| **Zone noise disturbance**            | each LA  | no             | dB        | zone-noise             | max dB allowed?|
-| **Zone public spaces**                | each LA  | no             | ?         | zone-public spaces     | |
+| **Zone noise disturbance**            | each LA  | no             | dB        | zone-noise             | max dB allowed |
+| **Zone public spaces**                | each LA  | no             | ?         | zone-public-spaces     | |
