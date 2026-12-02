@@ -2,7 +2,7 @@
   "type": "CityJSONExtension",
   "name": "multiroofs",
   "uri": "https://multiroofs.be/myextension.json",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "versionCityJSON": "2.0",
   "description": "Attributes needed for the MultiRoofs project",
   "extraAttributes": {
@@ -28,6 +28,11 @@
       },
       "+building-height": {
         "type": ["number", "null"]
+      },
+      "+building-load-bearing-capacity": {
+        "type": ["number", "null"],
+        "minimum": 2,
+        "maximum": 17
       },
       "+building-max-height": {
         "type": ["number", "null"]
@@ -173,6 +178,37 @@
       },           
       "+zone-public-spaces": {
         "type": ["boolean", "null"]
+      }
+    }
+  },
+  "$defs": {
+    "RoofSurface": {
+      "type": "object",
+      "properties": {
+        "mr_roof-surface-area": {
+          "type": ["number", "null"],
+          "description": "Area of the roof surface in square metres."
+        },
+        "mr_roof-height": {
+          "type": ["number", "null"],
+          "description": "70th-percentile roof surface elevation minus ground elevation in metres."
+        },
+        "mr_roof-compactness": {
+          "type": ["number", "null"],
+          "description": "Ratio of roof surface area to perimeter."
+        },
+        "mr_roof-gradient": {
+          "type": ["number", "null"],
+          "description": "Slope of the roof surface in degrees."
+        },
+        "mr_roof-sun-hours": {
+          "type": ["number", "null"],
+          "description": "Hours of sunlight on the roof surface on 21 March."
+        },
+        "mr_roof-irradiance": {
+          "type": ["number", "null"],
+          "description": "Annual solar irradiance on the roof surface in kWh per square metre."
+        }
       }
     }
   },

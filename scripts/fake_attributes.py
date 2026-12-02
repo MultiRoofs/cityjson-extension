@@ -1,4 +1,4 @@
-"""Add synthetic MultiRoofs building attributes to CityJSON 2.0 and CityJSONSeq files."""
+"""Fill MultiRoofs building and roof-surface attributes in CityJSON 2.0 and CityJSONSeq."""
 
 import argparse
 import json
@@ -13,21 +13,27 @@ EXTENSION_URL = (
     "https://raw.githubusercontent.com/MultiRoofs/cityjson-extension/refs/heads/main/"
     "multiroofs.ext.json"
 )
+LOAD_BEARING_CAPACITY = "+building-load-bearing-capacity"
+GROUND_ELEVATION = "+ground-elevation"
+GROUND_ELEVATION_ALIASES = ("ground-elevation", "rf_h_ground")
 
 # Sampling defaults for numeric bounds the extension schema leaves unspecified.
 NUMERIC_RANGES = {
-    "+building-height": (3, 50),
-    "+building-max-height": (10, 60),
-    "+building-volume": (100, 20_000),
-    "+building-year-construction": (1850, 2025),
-    "+building-foundation": (2, 17),
-    "+roof-total-area": (30, 2_000),
-    "+roof-compactness": (1, 10),
-    "+roof-elevation": (3, 80),
-    "+roof-irradiance": (650, 1_300),
-    "+roof-sun-hours": (0, 12),
-    "+roof-view-quality": (0, 180),
-    "+ground-elevation": (-5, 40),
+    "building-height": (3, 50),
+    "building-max-height": (10, 60),
+    "building-volume": (100, 20_000),
+    "building-year-construction": (1850, 2025),
+    "building-foundation": (2, 17),
+    "roof-total-area": (30, 2_000),
+    "roof-surface-area": (1, 500),
+    "roof-height": (3, 50),
+    "roof-compactness": (1, 10),
+    "roof-elevation": (3, 80),
+    "roof-gradient": (0, 90),
+    "roof-irradiance": (650, 1_300),
+    "roof-sun-hours": (0, 12),
+    "roof-view-quality": (0, 180),
+    "ground-elevation": (-5, 40),
 }
 
 
@@ -46,7 +52,8 @@ def fake_value(name, schema, rng):
             for key, definition in schema["properties"].items()
         }
     if kind in ("number", "integer"):
-        default_low, default_high = NUMERIC_RANGES.get(name, (0, 100))
+        metric = name.removeprefix("+").removeprefix("mr_")
+        default_low, default_high = NUMERIC_RANGES.get(metric, (0, 100))
         width = default_high - default_low
         low = schema.get("minimum", default_low)
         high = schema.get("maximum", default_high)
@@ -73,8 +80,10 @@ def fake_value(name, schema, rng):
     raise ValueError(f"Unsupported schema type {kind!r} for {name}")
 
 
-def fill_attributes(attributes, definitions, rng):
+def fill_attributes(attributes, definitions, rng, *, skip=()):
     for name, definition in definitions.items():
+        if definition == {} or name in skip:
+            continue
         value = attributes.get(name)
         if value is None:
             if "type" not in definition and "enum" not in definition:
@@ -84,14 +93,84 @@ def fill_attributes(attributes, definitions, rng):
             fill_attributes(value, definition["properties"], rng)
 
 
-def enrich_objects(record, schemas, rng):
-    for city_object in record["CityObjects"].values():
+def enrich_objects(record, schemas, roof_definitions, rng):
+    city_objects = record["CityObjects"]
+    if roof_definitions:
+        # Use the input ground elevation before building attributes are synthesized.
+        for city_object in city_objects.values():
+            enrich_roof_surfaces(city_object, city_objects, roof_definitions, rng)
+
+    for city_object in city_objects.values():
         definitions = schemas.get(city_object["type"])
         if not definitions:
             continue
         if city_object.get("attributes") is None:
             city_object["attributes"] = {}
-        fill_attributes(city_object["attributes"], definitions, rng)
+        attributes = city_object["attributes"]
+        if GROUND_ELEVATION in definitions and attributes.get(GROUND_ELEVATION) is None:
+            ground = numeric_attribute(attributes, *GROUND_ELEVATION_ALIASES)
+            if ground is not None:
+                attributes[GROUND_ELEVATION] = ground
+        fill_attributes(attributes, definitions, rng, skip=(LOAD_BEARING_CAPACITY,))
+        capacity = definitions.get(LOAD_BEARING_CAPACITY)
+        if capacity and attributes.get(LOAD_BEARING_CAPACITY) is None:
+            year = attributes["+building-year-construction"]
+            building_type = attributes["+building-type"]
+            capacity_rng = random.Random(f"{year}|{building_type}")
+            attributes[LOAD_BEARING_CAPACITY] = capacity_rng.randint(
+                math.ceil(capacity["minimum"]), math.floor(capacity["maximum"])
+            )
+
+
+def numeric_attribute(attributes, *names):
+    for name in names:
+        value = attributes.get(name)
+        if type(value) in (int, float) and math.isfinite(value):
+            return value
+    return None
+
+
+def ground_elevation(city_object, city_objects):
+    """Find the ground elevation on a building object or one of its parents."""
+    pending = [city_object]
+    visited = set()
+    while pending:
+        current = pending.pop()
+        attributes = current.get("attributes") or {}
+        elevation = numeric_attribute(attributes, GROUND_ELEVATION, *GROUND_ELEVATION_ALIASES)
+        if elevation is not None:
+            return elevation
+        for parent_id in current.get("parents", []):
+            if parent_id in city_objects and parent_id not in visited:
+                visited.add(parent_id)
+                pending.append(city_objects[parent_id])
+    return None
+
+
+def enrich_roof_surfaces(city_object, city_objects, definitions, rng):
+    ground = ground_elevation(city_object, city_objects)
+    for geometry in city_object.get("geometry", []):
+        for surface in geometry.get("semantics", {}).get("surfaces", []):
+            if surface["type"] != "RoofSurface":
+                continue
+            for name, definition in definitions.items():
+                if surface.get(name) is not None:
+                    continue
+                legacy_name = name.removeprefix("mr_")
+                value = numeric_attribute(surface, legacy_name, f"+{legacy_name}")
+                if name == "mr_roof-gradient" and value is None:
+                    value = numeric_attribute(surface, "rf_slope")
+                if name == "mr_roof-height" and ground is not None:
+                    elevation = numeric_attribute(
+                        surface,
+                        "mr_roof-elevation",
+                        "+roof-elevation",
+                        "rf_h_roof_70p",
+                        "roof-elevation",
+                    )
+                    if elevation is not None:
+                        value = elevation - ground
+                surface[name] = fake_value(name, definition, rng) if value is None else value
 
 
 def read_records(source):
@@ -132,14 +211,15 @@ def write_enriched(source, destination, extension, rng):
         "version": extension["version"],
     }
     schemas = extension["extraAttributes"]
-    enrich_objects(header, schemas, rng)
+    roof_definitions = extension.get("$defs", {}).get("RoofSurface", {}).get("properties", {})
+    enrich_objects(header, schemas, roof_definitions, rng)
     json.dump(header, destination, separators=(",", ":"))
     destination.write("\n")
 
     for feature in records:
         if not isinstance(feature, dict) or feature.get("type") != "CityJSONFeature":
             raise ValueError("Expected CityJSONFeature records after the sequence header")
-        enrich_objects(feature, schemas, rng)
+        enrich_objects(feature, schemas, roof_definitions, rng)
         json.dump(feature, destination, separators=(",", ":"))
         destination.write("\n")
 
@@ -148,7 +228,8 @@ def main():
     parser = argparse.ArgumentParser(
         description=(
             f"{__doc__} Attribute definitions are read from {EXTENSION_PATH.name} "
-            "at the repository root. Missing and null attributes are filled."
+            "at the repository root. Missing and null attributes with nonempty "
+            "definitions are filled."
         )
     )
     parser.add_argument("input", type=Path, help="CityJSON or CityJSONSeq file, detected by contents")

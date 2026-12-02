@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.4.0] -- unreleased
+### Added
+- Six `mr_` metrics on standard `RoofSurface` objects, including height derived from 70th-percentile roof elevation.
+- Building load-bearing capacity with a numeric range of 2 to 17.
+- Generator support for roof-surface metrics and synthetic capacity derived from construction year and building type.
 
 ## [0.2.0] -- 2026-05-20
 ### Added
