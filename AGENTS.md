@@ -12,10 +12,10 @@ _(none currently — `+colours` is intentionally not documented in markdown tabl
 
 ## CityJSON 2.0 conventions
 
-- Extra attribute keys in the extension JSON (`multiroofs.ext.json`) use a `+` prefix (e.g. `+building-height`). The markdown attribute tables omit this prefix.
+- Building keys in `extraAttributes` use a `+` prefix (e.g. `+building-height`). The markdown attribute tables omit this prefix.
 - Types follow the `["type", "null"]` pattern (nullable array).
 - Enums use `"type": ["string", "null"]` with an `"enum"` array.
-- `roof-gradient` and `roof-azimuth` are per-surface attributes (defined on semantic surfaces), not per-building. They belong in `geometric.md` but not in `multiroofs.ext.json`, which only lists per-building extra attributes.
+- MultiRoofs roof metrics use an `mr_` prefix on standard `RoofSurface` semantic objects. Their definitions are in `$defs.RoofSurface` in the extension JSON. Roofer also provides `roof-gradient` and `roof-azimuth` on semantic surfaces.
 
 ## Roofer integration
 
